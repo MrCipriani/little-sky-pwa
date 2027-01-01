@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#143656" />
+  <meta name="description" content="Interactive toddler weather &amp; family world featuring Victoria, Henry, Mum, Dad, Izzy, Eliza, Zac, Corina &amp; Jeremy, Daisy, and Tino." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Little Sky — Family World</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <canvas id="skyCanvas" role="img" aria-label="Interactive family weather world">Interactive weather and family scene featuring Victoria, Henry, Mum, Dad, Izzy, Eliza, Zac, Corina and Jeremy, Daisy, and Tino.</canvas>
+
+  <div class="corner-controls">
+    <button id="muteBtn" type="button" class="corner-btn" aria-label="Mute sound" aria-pressed="false">
+      <svg id="muteIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+      </svg>
+    </button>
+    <button id="lockBtn" type="button" class="corner-btn" aria-label="Hold 2 seconds for parent settings" aria-expanded="false" aria-controls="parentDrawer">
+      <svg class="hold-ring" viewBox="0 0 54 54" aria-hidden="true" focusable="false">
+        <circle id="holdCircle" cx="27" cy="27" r="24" />
+      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="parentDrawer" class="parent-drawer hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="parentDrawerTitle" inert>
+    <div class="drawer-header">
+      <h2 id="parentDrawerTitle">Parent Settings</h2>
+      <button id="closeDrawer" type="button" class="close-drawer" aria-label="Close">×</button>
+    </div>
+    <div class="setting-row">
+      <label for="volumeSlider"><span>Volume</span><span id="volVal">90%</span></label>
+      <input id="volumeSlider" type="range" min="0" max="100" value="90" aria-valuetext="90%" />
+    </div>
+    <div class="setting-row">
+      <label for="motionSlider"><span>Motion Intensity</span><span id="motionVal">100%</span></label>
+      <input id="motionSlider" type="range" min="30" max="130" value="100" aria-valuetext="100%" />
+    </div>
+    <div class="toggle-row">
+      <span id="bedtimeLabel">Bedtime Lullaby Mode</span>
+      <button id="bedtimeToggle" type="button" class="pill-toggle" aria-labelledby="bedtimeLabel" aria-pressed="false">OFF</button>
+    </div>
+    <div class="toggle-row">
+      <span id="wakeLockLabel">Keep Screen Awake</span>
+      <button id="wakeLockToggle" type="button" class="pill-toggle on" aria-labelledby="wakeLockLabel" aria-pressed="true">ON</button>
+    </div>
+    <div class="toggle-row">
+      <span id="dockLockLabel">Lock Weather Bar</span>
+      <button id="dockLockToggle" type="button" class="pill-toggle" aria-labelledby="dockLockLabel" aria-pressed="false">OFF</button>
+    </div>
+    <div class="toggle-row">
+      <span id="fullscreenLabel">Fullscreen</span>
+      <button id="fullscreenToggle" type="button" class="pill-toggle" aria-labelledby="fullscreenLabel" aria-pressed="false">OFF</button>
+    </div>
+    <div class="toggle-row">
+      <span id="demoLabel">Auto-Demo Cycle</span>
+      <button id="demoToggle" type="button" class="pill-toggle" aria-labelledby="demoLabel" aria-pressed="false">OFF</button>
+    </div>
+    <div class="toggle-row">
+      <span id="resetDockLabel">Reset Bar Position</span>
+      <button id="resetDockBtn" type="button" class="pill-toggle" aria-labelledby="resetDockLabel">CENTER</button>
+    </div>
+    <div class="drawer-footnote" id="assetStatus" role="status" aria-live="polite">Loading bundled HD backdrops &amp; audio...</div>
+  </div>
+
+  <nav id="dock" class="dock" aria-label="Weather controls">
+    <div id="dockHandle" class="dock-handle" role="group" title="Drag bar" aria-label="Drag weather bar">⋮⋮</div>
+    <button type="button" class="weather-btn active" data-weather="sunny" aria-label="Sunny" aria-pressed="true">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="32" r="14" fill="#FFD43B" stroke="#F59F00" stroke-width="3"/>
+        <g stroke="#F59F00" stroke-width="4" stroke-linecap="round">
+          <line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/>
+          <line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/>
+          <line x1="13.6" y1="13.6" x2="17.8" y2="17.8"/><line x1="46.2" y1="46.2" x2="50.4" y2="50.4"/>
+          <line x1="50.4" y1="13.6" x2="46.2" y2="17.8"/><line x1="17.8" y1="46.2" x2="13.6" y2="50.4"/>
+        </g>
+      </svg>
+    </button>
+    <button type="button" class="weather-btn" data-weather="beach" aria-label="Beach" aria-pressed="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M8 48c12-6 24-6 48 0v10H8z" fill="#F4D58D"/>
+        <path d="M22 36c6-18 24-22 34-12-8 2-14 6-18 12z" fill="#FF6B6B"/>
+        <line x1="34" y1="24" x2="26" y2="52" stroke="#8D5B4C" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button type="button" class="weather-btn" data-weather="playground" aria-label="Playground" aria-pressed="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M12 50L26 14h6l14 36" fill="none" stroke="#FF922B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M28 24c12 4 18 16 24 26" fill="none" stroke="#339AF0" stroke-width="6" stroke-linecap="round"/>
+        <line x1="18" y1="36" x2="36" y2="36" stroke="#51CF66" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button type="button" class="weather-btn" data-weather="stormy" aria-label="Lightning and Thunder" aria-pressed="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M16 32h32a9 9 0 0 0 .7-18 12.5 12.5 0 0 0-24.2-2A8.5 8.5 0 0 0 16 32z" fill="#6C8299" stroke="#3B4D61" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="35,28 24,44 33,44 29,58 43,40 34,40" fill="#FFE066" stroke="#F59F00" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button type="button" class="weather-btn" data-weather="windy" aria-label="Windy" aria-pressed="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M10 24h28a6 6 0 1 0-6-6" fill="none" stroke="#4ECDC4" stroke-width="5" stroke-linecap="round"/>
+        <path d="M12 36h34a6 6 0 1 1-6 6" fill="none" stroke="#3DA5D9" stroke-width="5" stroke-linecap="round"/>
+        <path d="M16 48h16" fill="none" stroke="#74C0FC" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button type="button" class="weather-btn" data-weather="snowy" aria-label="Snowy" aria-pressed="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <g stroke="#74C0FC" stroke-width="4" stroke-linecap="round">
+          <line x1="32" y1="10" x2="32" y2="54"/><line x1="10" y1="32" x2="54" y2="32"/>
+          <line x1="16.4" y1="16.4" x2="47.6" y2="47.6"/><line x1="47.6" y1="16.4" x2="16.4" y2="47.6"/>
+        </g>
+        <circle cx="32" cy="32" r="6" fill="#FFFFFF" stroke="#74C0FC" stroke-width="3"/>
+      </svg>
+    </button>
+    <button type="button" class="weather-btn" data-weather="rainbow" aria-label="Rainbow" aria-pressed="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M10 46a22 22 0 0 1 44 0" fill="none" stroke="#FF6B6B" stroke-width="6" stroke-linecap="round"/>
+        <path d="M16 46a16 16 0 0 1 32 0" fill="none" stroke="#FFD43B" stroke-width="6" stroke-linecap="round"/>
+        <path d="M22 46a10 10 0 0 1 20 0" fill="none" stroke="#51CF66" stroke-width="6" stroke-linecap="round"/>
+        <path d="M28 46a4 4 0 0 1 8 0" fill="none" stroke="#339AF0" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button type="button" class="weather-btn" data-weather="fireworks" aria-label="Fireworks" aria-pressed="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="30" r="6" fill="#FFD43B"/>
+        <g stroke-width="4" stroke-linecap="round">
+          <line x1="32" y1="8" x2="32" y2="18" stroke="#FF6B6B"/>
+          <line x1="32" y1="42" x2="32" y2="52" stroke="#74C0FC"/>
+          <line x1="10" y1="30" x2="20" y2="30" stroke="#51CF66"/>
+          <line x1="44" y1="30" x2="54" y2="30" stroke="#DA77F2"/>
+          <line x1="16.5" y1="14.5" x2="23.5" y2="21.5" stroke="#FFA94D"/>
+          <line x1="40.5" y1="38.5" x2="47.5" y2="45.5" stroke="#FF8787"/>
+          <line x1="47.5" y1="14.5" x2="40.5" y2="21.5" stroke="#63E6BE"/>
+          <line x1="16.5" y1="45.5" x2="23.5" y2="38.5" stroke="#FFE066"/>
+        </g>
+      </svg>
+    </button>
+  </nav>
+
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/assets.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/state.js"></script>
+  <script defer src="./js/effects.js"></script>
+  <script defer src="./js/actors.js"></script>
+  <script defer src="./js/renderer.js"></script>
+  <script defer src="./js/main.js"></script>
+</body>
+</html>

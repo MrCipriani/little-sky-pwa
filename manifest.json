@@ -1,0 +1,20 @@
+{
+  "name": "Little Sky \u2014 Family World",
+  "short_name": "Little Sky",
+  "description": "Interactive toddler weather & family world featuring Victoria, Henry, Mum, Dad, Izzy, Eliza, Zac, Corina & Jeremy, Daisy, and Tino.",
+  "id": "./index.html",
+  "scope": "./",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#143656",
+  "theme_color": "#143656",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
